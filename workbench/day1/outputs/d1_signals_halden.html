@@ -1,0 +1,274 @@
+<title>Halden 신용위험 점검</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: credit committee dossier for an O/A export decision
+   IDEA an engineering datasheet for a buyer: exact panels, one baseline, a countdown runway to the loan maturity
+   PICTURE a true-scale timeline Mar 2026 to Apr 2027 with "today" marker and the covenant test / RCF expiry ahead
+   COLOUR cobalt title strip, white ground, black ink, red for severity high, amber for medium, green for reassurance
+   TYPE Space Grotesk (figures) + Noto Sans KR (text)
+   LAYOUT strip with verdict + KPI row; timeline wide with 8-type checklist beside; then ratios, signal table, reassurance, summary */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--mut:light-dark(#4a5268,#9aa3bd);--line:light-dark(#d7dcea,#262d45);--zone:light-dark(#eef2ff,#121a33);--co:light-dark(#1240e0,#2f5cff);--coink:#ffffff;--hi:light-dark(#d4231c,#ff5a4f);--hiz:light-dark(#fde8e6,#3a1414);--md:light-dark(#b86a00,#ffb547);--mdz:light-dark(#fff1dc,#33250d);--ok:light-dark(#137a43,#4fd18b);--okz:light-dark(#e3f5ea,#0f2a1c);--na:light-dark(#6b7280,#8b93a8);--naz:light-dark(#f1f2f5,#1a1f2e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.strip{background:var(--co);color:var(--coink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.strip h1{font-size:clamp(28px,4vw,44px);line-height:1.12;letter-spacing:-.02em;margin:6px 0 10px;font-weight:800;max-width:24em}
+.strip p{margin:0;max-width:62em;opacity:.92}
+.fict{display:inline-block;font-size:13px;border:1px solid rgba(255,255,255,.55);border-radius:4px;padding:2px 8px}
+.verdict{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.pill{background:#fff;color:#b3150f;font-weight:800;border-radius:999px;padding:6px 16px;font-size:15px}
+.pill.o{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:-1px}
+.kpi{background:var(--bg);padding:16px 18px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:700}
+.kpi span{font-size:13px;color:var(--mut);display:block}
+.kpi i{font-style:normal;font-size:13px;font-weight:700}
+.dn{color:var(--hi)}.am{color:var(--md)}
+h2{font-size:clamp(21px,2.4vw,26px);line-height:1.25;letter-spacing:-.01em;margin:0 0 6px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 16px;font-size:15px}
+.grid2{display:grid;gap:24px}
+@media(min-width:980px){.grid2{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:6px;padding:18px}
+.fig{position:relative;min-height:330px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-size:13px;fill:var(--ink)}
+.chk{display:grid;gap:8px}
+.ck{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:5px;background:var(--naz)}
+.ck .n{font-weight:700;color:var(--mut)}
+.ck .t{font-weight:500;font-size:15px}
+.tag{font-size:13px;font-weight:700;border-radius:4px;padding:2px 9px;white-space:nowrap}
+.s-hi{background:var(--hiz)}.s-hi .tag{background:var(--hi);color:#fff}
+.s-md{background:var(--mdz)}.s-md .tag{background:var(--md);color:#fff}
+.s-na .tag{background:transparent;color:var(--na);border:1px solid var(--na)}
+.tally{display:flex;gap:16px;margin-top:14px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.tally b{font-size:22px;color:var(--ink)}
+.rat{display:grid;gap:4px}
+.rr{display:grid;grid-template-columns:minmax(8em,13em) 1fr max-content;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rr .l{font-weight:500;font-size:15px}
+.rr .l small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.trk{position:relative;height:22px}
+.trk::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line)}
+.bar{position:absolute;top:10px;height:2px;background:var(--hi)}
+.dot{position:absolute;top:4px;width:14px;height:14px;border-radius:50%;margin-left:-7px}
+.d25{background:var(--bg);border:2px solid var(--mut)}
+.d26{background:var(--hi)}
+.lim{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--co)}
+.rr .v{font-size:14px;white-space:nowrap;text-align:right}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .dot{position:static;margin:0;display:inline-block}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{font:inherit;font-size:14px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:700;color:var(--mut);font-size:13px;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td.sig b{display:block;font-size:15px}
+td.sig span{color:var(--mut);font-size:13px}
+blockquote{margin:0;font-style:italic;border-left:3px solid var(--line);padding-left:10px;overflow-wrap:anywhere}
+td.loc{white-space:nowrap;color:var(--mut);font-size:13px}
+.sev{display:inline-block;min-width:2.2em;text-align:center;font-weight:800;border-radius:4px;padding:2px 6px;font-size:13px;color:#fff}
+.sev.상{background:var(--hi)}.sev.중{background:var(--md)}.sev.na{background:transparent;color:var(--na);border:1px solid var(--na)}
+.okt td:first-child b{color:var(--ok)}
+.caveat{color:var(--md);font-size:13px}
+.zone{background:var(--zone)}
+.sum{display:grid;gap:14px;counter-reset:s}
+.sum li{list-style:none;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.sum li::before{counter-increment:s;content:counter(s);font:700 26px/1 "Space Grotesk",sans-serif;color:var(--co)}
+.sum{padding:0;margin:0}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-top:22px}
+.act{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:14px;font-size:15px}
+.act b{display:block;margin-bottom:4px}
+.foot{font-size:13px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:4px 0}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);font-style:normal}.rr{grid-template-columns:1fr max-content}.rr .trk{grid-column:1/-1;grid-row:2}}
+</style>
+
+<header class="band strip"><div class="wrap">
+  <span class="fict">가상(FICTIONAL) 기업 · 교육용 · 1일차 A-2</span>
+  <h1>Halden 60일 외상 회수 위험은 ‘상’입니다. 약정 시험과 대출 만기가 4개월 안에 이어집니다</h1>
+  <p>Halden Industrial Supplies Ltd. FY2026 연차보고서(2025-07-01 ~ 2026-06-30)에서 대금 지급 위험 신호를 8개 유형으로 점검했습니다. 판단은 분석자의 의견이며, 거래 결정은 담당자가 합니다.</p>
+  <div class="verdict"><span class="pill">종합 위험 ‘상’</span><span class="pill o">8개 유형 중 6개 발견 (상 5 · 중 1)</span><span class="pill o">작성 2026-11-30</span></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="kpis" id="kpis"></div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap grid2">
+  <div class="panel">
+    <h2>지금이 자금 사정이 가장 빠듯한 구간입니다</h2>
+    <p class="sub">2026-03 약정 위반부터 2027-03 회전신용한도(RCF, 한도 안에서 반복 인출하는 대출) 만기까지, 실제 시간 축</p>
+    <div class="fig" id="tl"><svg id="tls" role="img" aria-label="Halden 주요 사건 타임라인"></svg></div>
+  </div>
+  <div class="panel">
+    <h2>체크리스트 8개 유형</h2>
+    <p class="sub">찾지 못한 유형은 ‘명시되지 않음’</p>
+    <div class="chk" id="chk"></div>
+    <div class="tally" id="tally"></div>
+  </div>
+</div></section>
+
+<section class="band zone"><div class="wrap">
+  <h2>11개 비율 모두 1년 전보다 나빠졌습니다</h2>
+  <p class="sub">각 행은 자체 눈금입니다. 빨간 선이 길수록 악화 폭이 큽니다. 계산 코드: scripts/d1_halden_ratios.py</p>
+  <div class="legend"><span><i class="dot d25"></i>FY2025</span><span><i class="dot d26"></i>FY2026</span><span><i class="lim" style="position:static;height:14px;display:inline-block"></i>은행 약정 한도</span></div>
+  <div class="rat" id="rat"></div>
+  <p class="foot" style="margin-top:12px">EBITDA 약정(£2.5m)은 2026년 1~12월 기준이고 보고서 EBITDA £1.1m은 회계연도(2025-07 ~ 2026-06) 기준이라 기간이 다릅니다. 실제 달성 가능성은 확인 필요입니다.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>위험 신호 17건, 원문 그대로</h2>
+  <p class="sub">인용은 원문 문자열 그대로이며 위치는 가상 보고서 안의 번호와 쪽입니다</p>
+  <div class="filters" id="flt">
+    <button type="button" data-f="all" aria-pressed="true">전체</button>
+    <button type="button" data-f="상" aria-pressed="false">상</button>
+    <button type="button" data-f="중" aria-pressed="false">중</button>
+    <button type="button" data-f="na" aria-pressed="false">명시되지 않음</button>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th style="width:24%">신호</th><th>원문 인용</th><th>위치</th><th>심각도</th></tr></thead><tbody id="sig"></tbody></table></div>
+</div></section>
+
+<section class="band zone"><div class="wrap">
+  <h2>안심 요소는 있으나, 무담보 외상채권을 지켜 주지는 않습니다</h2>
+  <p class="sub">각 요소의 유의점을 함께 적었습니다</p>
+  <div class="scroll"><table class="stack okt"><thead><tr><th style="width:24%">안심 요소</th><th>원문 인용</th><th>위치</th><th style="width:24%">유의점</th></tr></thead><tbody id="ok"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>세 줄 요약</h2>
+  <ol class="sum">
+    <li><div>감사인과 경영진이 모두 <b>계속기업 불확실성</b>(회사가 계속 영업할 수 있을지 의심되는 상태)을 명시했고, 레버리지 약정 위반 → 면제(한도 축소 · 금리 인상) → <b>2026-12 EBITDA 약정 시험</b>과 <b>2027-03 RCF 만기</b>가 연이어 기다립니다.</div></li>
+    <li><div>현금은 60% 줄어 £1.1m, 당좌비율 0.73배, 기본 시나리오 최소 여유자금은 £0.9m(2026-11)이며 공급망금융 한도까지 £3m으로 축소되어 <b>유동성이 매우 빠듯</b>합니다. Halden은 공급사 결제를 60일에서 90일로 늘려 버텨 왔습니다.</div></li>
+    <li><div>모회사 £4.0m 증자 · 자본잠식 없음 · 적정의견은 안심 요소이나, 은행이 전 자산을 담보로 잡고 있어 <b>무담보 60일 O/A(사후송금) 채권의 회수 위험은 ‘상’</b>입니다. 외상 지속 여부는 보험 · 한도 조정과 함께 담당자가 결정합니다.</div></li>
+  </ol>
+  <div class="acts">
+    <div class="act"><b>신용한도 축소 · 선적 분할</b>한 번에 묶이는 외상 잔액을 줄입니다</div>
+    <div class="act"><b>단기수출보험 확인</b>수출대금 미회수를 보상하는 보험의 인수 가능 여부 확인 필요</div>
+    <div class="act"><b>선급금 · L/C 전환 요청</b>신용장(L/C, 은행이 지급을 보증하는 서류) 또는 일부 선급금</div>
+    <div class="act"><b>선적 중단 기준</b>연체 발생 · 12월 약정 미달 · 만기 연장 실패 시</div>
+  </div>
+  <p class="foot" style="margin-top:22px">검토 범위: 원문 [H1]~[H8] 전 구간 대조, 비율 11종 스크립트 재계산 후 보고서 KPI(채권일수 79 · 채무일수 88 · 순차입금 £7.2m/£6.1m · 매출총이익률 20.4%/23.0%)와 일치 확인. 심각도와 대안은 분석자 판단이며 강사 기준값과는 아직 대조하지 않았습니다. 원천: data/day1/reports/halden_fictional_annual_report.md · 결과 원본: workbench/day1/outputs/d1_signals_halden.md</p>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K=[
+ ['현금','£1.1m','−60.1% (FY25 £2.9m)','dn'],
+ ['당좌비율','0.73배','FY25 1.16배','dn'],
+ ['순차입금/EBITDA','6.57배','약정 한도 3.0배','dn'],
+ ['EBITDA','£1.1m','FY25 £5.5m · −80%','dn'],
+ ['60일 초과 연체','£2.6m','FY25 £0.9m · 2.9배','dn'],
+ ['RCF 만기까지','4개월','2027-03-31 · 연장 미합의','am']];
+document.getElementById('kpis').innerHTML=K.map(k=>`<div class="kpi"><span>${k[0]}</span><b class="num">${k[1]}</b><i class="${k[3]}">${k[2]}</i></div>`).join('');
+
+const C=[['계속기업 불확실성','hi','상'],['유동성 부족','hi','상'],['차입 약정 위반','hi','상'],['차입 만기','hi','상'],['매출 감소 · 영업손실','md','중'],['자본잠식','na','명시되지 않음'],['결제조건 변경','hi','상'],['구조조정','na','명시되지 않음']];
+document.getElementById('chk').innerHTML=C.map((c,i)=>`<div class="ck s-${c[1]}"><span class="n num">${i+1}</span><span class="t">${c[0]}</span><span class="tag">${c[2]}</span></div>`).join('');
+document.getElementById('tally').innerHTML=`<span><b class="num">${C.filter(c=>c[1]=='hi').length}</b> 상</span><span><b class="num">${C.filter(c=>c[1]=='md').length}</b> 중</span><span><b class="num">${C.filter(c=>c[1]=='na').length}</b> 명시되지 않음</span>`;
+
+// metric, formula, fy25, fy26, unit, max, limit, higherIsWorse
+const R=[
+ ['매출총이익률','매출총이익 / 매출',23.0,20.4,'%',30,null,false],
+ ['영업이익률','영업손익 / 매출',3.8,-1.1,'%',[-3,6],null,false],
+ ['유동비율','유동자산 / 유동부채',2.37,1.40,'배',3,null,false],
+ ['당좌비율','(유동자산−재고) / 유동부채',1.16,0.73,'배',1.5,null,false],
+ ['부채비율','총부채 / 자본',138.9,161.4,'%',200,null,true],
+ ['순차입금/EBITDA','(은행차입−현금) / EBITDA',1.12,6.57,'배',8,3.0,true],
+ ['이자보상(EBITDA)','EBITDA / 금융비용',5.61,0.89,'배',7,null,false],
+ ['매출채권회전일수','매출채권 / 매출 × 365',58.7,79.0,'일',100,null,true],
+ ['매입채무회전일수','매입채무 / 매출원가 × 365',62.0,88.0,'일',100,null,true],
+ ['현금','£m',2.86,1.14,'',3.5,null,false],
+ ['60일 초과 연체','£m',0.9,2.6,'',3.5,null,true]];
+document.getElementById('rat').innerHTML=R.map(r=>{
+ const [lo,hi]=Array.isArray(r[5])?r[5]:[0,r[5]];
+ const p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+ const a=p(r[2]),b=p(r[3]),u=r[4];
+ const f=v=>(r[0]=='현금'||r[0]=='60일 초과 연체'?'£'+v.toFixed(1)+'m':(Number.isInteger(v*10)&&u!='배'?v.toFixed(1):v.toFixed(2))+u);
+ return `<div class="rr"><div class="l">${r[0]}<small>${r[1]}</small></div><div class="trk"><div class="bar" style="left:${Math.min(a,b)}%;width:${Math.abs(b-a)}%"></div>${r[6]!=null?`<div class="lim" style="left:${p(r[6])}%" title="약정 ${r[6]}배"></div>`:''}<div class="dot d25" style="left:${a}%"></div><div class="dot d26" style="left:${b}%"></div></div><div class="v num">${f(r[2])} → <b class="dn">${f(r[3])}</b></div></div>`}).join('');
+
+const S=[
+ ['① 계속기업 불확실성','감사인이 중요한 불확실성 강조',"these events or conditions, along with the other matters set out in note 2, indicate that a material uncertainty exists that may cast significant doubt on the Company's ability to continue as a going concern.",'[H5] 감사보고서 p.14','상'],
+ ['① 계속기업 불확실성','하방 시나리오(매출 −5%)에서 약정 미달',"In a reasonably possible downside scenario, in which revenue is 5% below the base case, the Company would not meet the minimum EBITDA covenant at 31 December 2026 and would require a further waiver from the bank.",'[H8] Note 2 p.21','상'],
+ ['② 유동성 부족','기본 시나리오 최소 여유자금 £0.9m',"In the base case the Company operates within its facilities, with minimum headroom of £0.9 million in November 2026.",'[H8] Note 2 p.21','상'],
+ ['② 유동성 부족','공급망금융 한도 70% 축소 (이용액 £7.6m)',"Following its annual review, the bank reduced the programme limit from £10.0 million to £3.0 million with effect from 1 August 2026.",'[H8] Note 16 p.31','상'],
+ ['② 유동성 부족','현금 −60.1%',"Cash and cash equivalents | 1,140 | 2,860",'[H7] 재무상태표 p.19','중'],
+ ['③ 차입 약정 위반','레버리지 약정(≤3.0배) 위반',"The Company did not meet the leverage covenant (net debt to EBITDA of not more than 3.0 times) at the 31 March 2026 test date.",'[H8] Note 15 p.30','상'],
+ ['③ 차입 약정 위반','면제 조건: 한도 축소 · 금리 인상 · EBITDA 약정',"(i) the facility limit was reduced from £15.0 million to £11.0 million; (ii) the margin increased from 2.25% to 3.75% over SONIA; (iii) until the facility is refinanced, the leverage covenant is replaced by a minimum EBITDA covenant of £2.5 million for the twelve months to 31 December 2026",'[H8] Note 15 p.30','상'],
+ ['④ 차입 만기','RCF 2027-03-31 만기, 연장 미합의',"The facility expires on 31 March 2027. Discussions on a renewal have commenced, but no terms had been agreed at the date of approval of these financial statements.",'[H8] Note 15 p.30','상'],
+ ['④ 차입 만기','은행이 전 자산 담보 → 우리는 후순위',"is secured by a fixed and floating charge over all of the Company's assets.",'[H8] Note 15 p.30','중'],
+ ['⑤ 매출 감소 · 영업손실','매출 −7.0%, 영업손실 £0.9m',"Revenue was £86.4 million (2025: £93.0 million), a decrease of 7.0% / we reported an operating loss of £0.9 million (2025: operating profit of £3.5 million).",'[H1] CEO 리뷰 p.3','중'],
+ ['⑤ 매출 감소 · 영업손실','EBITDA −80%, 약정 £2.5m과 £1.4m 격차',"EBITDA (£m) | 1.1 | 5.5",'[H2] KPI p.4','상'],
+ ['⑥ 자본잠식','순자산 £21,110k · 이익잉여금 £19,110k 양(+)','명시되지 않음','[H7] p.19','na'],
+ ['⑦ 결제조건 변경','공급사 결제 60→90일, 매입 35% L/C→O/A',"extending standard payment terms from 60 to 90 days from the bill of lading date and replacing documentary letters of credit with open account terms for suppliers representing approximately 35% of our purchases.",'[H3] 재무 리뷰 p.5','상'],
+ ['⑦ 결제조건 변경','연장 조건이 축소된 공급망금융에 의존',"Certain suppliers agreed to extended payment terms on the basis that early payment would be available under the programme.",'[H8] Note 16 p.31','상'],
+ ['⑦ 결제조건 변경','60일 초과 연체 2.9배',"Trade receivables more than 60 days past due were £2.6 million (2025: £0.9 million).",'[H8] Note 13 p.28','중'],
+ ['⑧ 구조조정','비용 조치 언급뿐, 관리비는 오히려 증가','명시되지 않음','[H1] p.3 · [H6] p.18','na'],
+ ['(추가) 고객 집중','최대 고객 31%, 상위 3개 52%',"Our largest customer accounted for 31% of revenue (2025: 24%) and our three largest customers for 52% (2025: 44%).",'[H4] 주요 위험 p.7','중']];
+const sig=document.getElementById('sig');
+const draw=f=>{sig.innerHTML=S.filter(s=>f=='all'||s[4]==f).map(s=>`<tr><td class="sig" data-l="신호"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></td><td data-l="원문 인용">${s[2]=='명시되지 않음'?'<b>명시되지 않음</b>':`<blockquote>“${esc(s[2])}”</blockquote>`}</td><td class="loc" data-l="위치">${esc(s[3])}</td><td data-l="심각도"><span class="sev ${s[4]}">${s[4]=='na'?'—':s[4]}</span></td></tr>`).join('')};
+draw('all');
+const fb=[...document.querySelectorAll('#flt button')];
+fb.forEach(b=>b.addEventListener('click',()=>{fb.forEach(x=>x.setAttribute('aria-pressed',x===b));draw(b.dataset.f)}));
+
+const O=[
+ ['모회사 £4.0m 현금 증자',"Altmoor Holdings Ltd, the Company's parent company, subscribed £4.0 million in cash for 4,000,000 new ordinary shares of £1 each.",'[H8] Note 24 p.34','경영진 전망에 이미 반영된 뒤에도 불확실성이 남음'],
+ ['은행의 약정 위반 면제',"On 12 May 2026 the bank agreed to waive the covenant breach for the March and June 2026 test dates",'[H3] p.5','대가로 조건이 크게 불리해짐'],
+ ['감사의견 적정',"Our opinion is not modified in respect of this matter.",'[H5] p.14','계속기업 강조사항은 별도로 존재'],
+ ['자본잠식 없음',"Net assets | 21,110 | 22,880",'[H7] p.19','무형자산 제외 유형순자산 £17,150k'],
+ ['영업현금흐름 플러스',"Net cash generated from operating activities was £1.9 million (2025: £4.6 million), of which working capital initiatives contributed £4.4 million.",'[H3] p.5','운전자본 효과를 빼면 사실상 마이너스'],
+ ['자사 채권 91% 신용보험',"91% of gross trade receivables (2025: 89%) were covered by trade credit insurance with Arcbridge Credit Insurance Ltd.",'[H8] Note 13 p.28','Halden 자산 보호이지 우리 채권 보호가 아님'],
+ ['배당 금지',"(iv) no dividends may be paid until the facility is refinanced.",'[H8] Note 15 p.30','현금 사외유출 차단, 채권자에게 긍정적'],
+ ['최대 고객 거래 +20%',"whose purchases from us grew by 20% during the year.",'[H1] p.3','고객 집중과 90일 결제 전환의 원인이기도 함']];
+document.getElementById('ok').innerHTML=O.map(o=>`<tr><td data-l="안심 요소"><b>${esc(o[0])}</b></td><td data-l="원문 인용"><blockquote>“${esc(o[1])}”</blockquote></td><td class="loc" data-l="위치">${esc(o[2])}</td><td class="caveat" data-l="유의점">${esc(o[3])}</td></tr>`).join('');
+
+// timeline
+const E=[
+ ['2026-03-31','레버리지 약정 위반','hi'],
+ ['2026-05-12','은행 면제 · 한도 £11m','md'],
+ ['2026-06-30','결산 · 인출 £8.4m','na'],
+ ['2026-08-01','공급망금융 한도 £3m','hi'],
+ ['2026-09-05','모회사 증자 £4.0m','ok'],
+ ['2026-09-24','감사보고서 · 계속기업 강조','hi'],
+ ['2026-11-15','최소 여유자금 £0.9m','hi'],
+ ['2026-12-31','EBITDA £2.5m 약정 시험','hi'],
+ ['2027-03-31','RCF 만기','hi']];
+const T0=+new Date('2026-03-01'),T1=+new Date('2027-04-30'),NOW=+new Date('2026-11-30');
+const col={hi:'var(--hi)',md:'var(--md)',ok:'var(--ok)',na:'var(--na)'};
+const s=document.getElementById('tls');
+const tdraw=()=>{
+ const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const ms=['3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','1월','2월','3월','4월'];
+ let o='';
+ if(W>=620){
+  const L=24,Rt=W-24,y=H/2,x=t=>L+(t-T0)/(T1-T0)*(Rt-L);
+  o+=`<rect x="${x(NOW)}" y="${y-16}" width="${Rt-x(NOW)}" height="32" fill="var(--hiz)"/>`;
+  o+=`<line x1="${L}" x2="${Rt}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="2"/>`;
+  ms.forEach((m,i)=>{const d=new Date(2026,2+i,1);const xx=x(+d);o+=`<line x1="${xx}" x2="${xx}" y1="${y-5}" y2="${y+5}" stroke="var(--mut)"/>`;if(W>800||i%2==0)o+=`<text x="${xx+3}" y="${y+4}" style="font-size:12px;fill:var(--mut)" dy="${i==10?0:0}">${m=='1월'?'2027':m}</text>`});
+  const lv=[-1,1,-2,1,-1,2,-1,1,-2];
+  E.forEach((e,i)=>{const xx=x(+new Date(e[0])),dy=lv[i]*(H/2-34)/2,ty=y+dy*1.0+(lv[i]<0?-6:14);
+   o+=`<line x1="${xx}" x2="${xx}" y1="${y}" y2="${y+dy}" stroke="${col[e[2]]}" stroke-width="1.5"/><circle cx="${xx}" cy="${y}" r="6" fill="${col[e[2]]}"/>`;
+   const anc=xx>Rt-110?'end':xx<L+90?'start':'middle';
+   o+=`<text x="${xx}" y="${ty}" text-anchor="${anc}" style="font-weight:700">${e[1]}</text><text x="${xx}" y="${ty+(lv[i]<0?-16:16)}" text-anchor="${anc}" style="font-size:12px;fill:var(--mut)">${e[0]}</text>`});
+  const xn=x(NOW);
+  o+=`<line x1="${xn}" x2="${xn}" y1="10" y2="${H-10}" stroke="var(--co)" stroke-width="2" stroke-dasharray="4 3"/><text x="${xn+6}" y="18" style="fill:var(--co);font-weight:700">오늘 11-30</text>`;
+ }else{
+  const Tp=16,B=H-16,X=70,y=t=>Tp+(t-T0)/(T1-T0)*(B-Tp);
+  o+=`<rect x="${X-14}" y="${y(NOW)}" width="28" height="${B-y(NOW)}" fill="var(--hiz)"/><line x1="${X}" x2="${X}" y1="${Tp}" y2="${B}" stroke="var(--ink)" stroke-width="2"/>`;
+  let last=-99;
+  E.forEach(e=>{let yy=y(+new Date(e[0]));const ly=Math.max(yy,last+30);last=ly;
+   o+=`<circle cx="${X}" cy="${yy}" r="6" fill="${col[e[2]]}"/><text x="${X-12}" y="${ly+4}" text-anchor="end" style="font-size:12px;fill:var(--mut)">${e[0].slice(2)}</text><text x="${X+14}" y="${ly+4}" style="font-weight:700">${e[1]}</text>`});
+  const yn=y(NOW);o+=`<line x1="${X-30}" x2="${W-8}" y1="${yn}" y2="${yn}" stroke="var(--co)" stroke-dasharray="4 3"/><text x="${W-8}" y="${yn-5}" text-anchor="end" style="fill:var(--co);font-weight:700">오늘</text>`;
+ }
+ s.innerHTML=o;
+ const lg=W>=620?'':'';s.parentElement.style.minHeight=W>=620?'330px':'420px';
+};
+const ro=new ResizeObserver(tdraw);ro.observe(s);
+}
+</script>
