@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from email import policy
 from email.parser import BytesParser
@@ -30,6 +31,7 @@ CONTACTS_CSV = ROOT / "labs/day4/mail/buyer_contacts.csv"
 PROFILE_CSV = ROOT / "labs/day4/lab-c/buyer_profile.csv"
 OUT_AI = ROOT / "workbench/day4/outputs"
 OUT_NO_AI = ROOT / "workbench/day4/outputs/no_ai"
+LOG_CSV = ROOT / "workbench/day4/outputs/mail_log.csv"
 
 # ---------------------------------------------------------------- 점수표 (「3」 — 교육용 가정)
 SIGNALS = {
@@ -504,32 +506,70 @@ def main(argv: list[str] | None = None) -> int:
     model = args.model if use_ai else ""
     out_dir = OUT_AI if use_ai else OUT_NO_AI
 
+    started = time.perf_counter()
     contacts = read_csv(CONTACTS_CSV)
     profiles = read_csv(PROFILE_CSV)
     mails = [read_mail(p) for p in load_inbox()]
 
-    answers: list[dict | None] = [None] * len(mails)
+    # 장부(「5」) — 엔진마다 따로. 장부에 sha256이 없는 메일만 새 메일로 판정한다.
+    ledger_path = out_dir / "mail_ledger.json"
+    ledger: dict[str, dict] = {}
+    if ledger_path.is_file():
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    new_mails = [m for m in mails if m["sha256"] not in ledger]
+
+    answers: list[dict | None] = [None] * len(new_mails)
     ai_calls = 0
-    if use_ai and mails:
+    if use_ai and new_mails:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        jobs = []
-        for m in mails:
-            bid = find_buyer(m, contacts)
-            jobs.append((m, profile_line(bid, profiles)))
+        jobs = [(m, profile_line(find_buyer(m, contacts), profiles)) for m in new_mails]
         with ThreadPoolExecutor(max_workers=3) as pool:
             answers = list(pool.map(lambda job: ask_ai(job[0], job[1], model), jobs))
         ai_calls = len(jobs)
 
-    results = [judge(m, contacts, profiles, a, model) for m, a in zip(mails, answers)]
+    fresh: dict[str, dict] = {}
+    for m, a in zip(new_mails, answers):
+        r = judge(m, contacts, profiles, a, model)
+        fresh[m["sha256"]] = r
+        if not (a is not None and "error" in a):  # AI 호출이 실패한 메일은 장부에 넣지 않는다
+            ledger[m["sha256"]] = r
+
+    results = []
+    for m in mails:  # 지금 받은편지함의 메일 · 파일 이름 순
+        r = dict(fresh.get(m["sha256"]) or ledger[m["sha256"]])
+        r["file"] = m["file"]
+        results.append(r)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
     count = write_outputs(out_dir, engine, model, results)
-    write_board(out_dir, engine, model, results, count, new_count=len(mails))
+    ledger_path.write_text(json.dumps(dict(sorted(ledger.items())), ensure_ascii=False, indent=2) + "\n",
+                           encoding="utf-8", newline="\n")
+    write_board(out_dir, engine, model, results, count, new_count=len(new_mails))
+    fingerprint = hashlib.sha256((out_dir / "mail_risk.json").read_bytes()).hexdigest()[:12]
+    seconds = time.perf_counter() - started
+    write_log(engine, len(new_mails), ai_calls, count, seconds)
 
     for r in results:
         nos = ",".join(str(s["no"]) for s in r["signals"]) or "-"
         inj = " · 지시문" if r["injection"] else ""
         print(f"{r['file']} · {r['buyer_id']} · {r['total']}점 · {r['status']} · 신호 {nos}{inj}")
-    print(f"새 메일 {len(mails)}통 · AI 호출 {ai_calls}번 · 멈춤 {count['멈춤']} · 확인 {count['확인']} · 기록 {count['기록']}")
+    print(f"새 메일 {len(new_mails)}통 · AI 호출 {ai_calls}번 · 멈춤 {count['멈춤']} · 확인 {count['확인']} · 기록 {count['기록']}")
+    print(f"결과 지문 {fingerprint}")
     return 0
+
+
+def write_log(engine: str, new: int, ai_calls: int, count: dict, seconds: float) -> None:
+    """실행 기록 — 두 엔진이 한 파일. 처음 만들 때 UTF-8 BOM과 머리 줄, 돌 때마다 한 줄 덧붙인다."""
+    from datetime import datetime, timedelta, timezone
+    run_at = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%dT%H:%M:%S%z")
+    row = [run_at, engine, new, ai_calls, count["멈춤"], count["확인"], count["기록"], f"{seconds:.1f}"]
+    LOG_CSV.parent.mkdir(parents=True, exist_ok=True)
+    first = not LOG_CSV.is_file()
+    with LOG_CSV.open("a", encoding="utf-8-sig" if first else "utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        if first:
+            w.writerow(["run_at", "engine", "new", "ai_calls", "stop", "check", "log", "seconds"])
+        w.writerow(row)
 
 
 if __name__ == "__main__":
